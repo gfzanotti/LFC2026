@@ -4,6 +4,9 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.Hashtable;
 import java.util.Properties;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.io.FileReader;
 
 import org.antlr.runtime.ANTLRReaderStream;
 import org.antlr.runtime.Token;
@@ -17,6 +20,9 @@ public class ScannerTester {
 	public static void main(String[] args) throws IOException {
 		// inserire il path-name del file di input
 	  	String fileIn = ".\\resources\\input.file";
+	  	
+	  	Path tokensPath = Paths.get("src", "myCompilerPackage", "SimpleJava.tokens");
+	  	Path inputPath = Paths.get("resources", "input.file");
 	
 	  	Token tk;
 
@@ -24,9 +30,11 @@ public class ScannerTester {
 			System.out.println ("Test ANTLR lexer");
 			
 			// lettura dei nomi delle classi di token nel file .tokens
-			FileReader reader=new FileReader(".\\src\\myCompilerPackage\\SimpleJava.tokens");
+			// FileReader reader=new FileReader(".\\src\\myCompilerPackage\\SimpleJava.tokens");
+			FileReader tokensReader = new FileReader(tokensPath.toFile());
+			FileReader inputReader = new FileReader(inputPath.toFile());
 			Properties prop = new Properties();
-			prop.load(reader);
+			prop.load(tokensReader);
 			Hashtable<String, String> tokenNames = new Hashtable<String, String>();
 			// bisogna invertire le chiavi con i valori...
 			for (String key : prop.stringPropertyNames()) 
@@ -34,8 +42,7 @@ public class ScannerTester {
 			
 			// istanzio lo scanner passandogli un stream di ingresso
 			SimpleJava lexer = new SimpleJava (
-											new ANTLRReaderStream(
-													new FileReader(fileIn)	)	); 
+											new ANTLRReaderStream(inputReader)); 
 			
 			int nTk = 0;			// contatore di token
 			int nWS = 0;			// contatore di spazi
